@@ -30,9 +30,11 @@ src/                  网页源码（index.html / app.js / styles.css / 依赖�
 android/              Android WebView 壳工程源码与资源
 app-icon.png          应用图标
 CHANGELOG.md          v2 ~ v15 完整更新日志
+HANDOFF.md            交接文档（架构/构建/签名/发布/已知约束）
 ```
 
 本地开发：在 `src/` 目录运行 `start.bat` 启动静态服务，或直接打开 `src/index.html`。
+接手维护与重新构建、签名、发布请见 **[HANDOFF.md](HANDOFF.md)**。
 单文件成品由 `.build-single.py` 的等价逻辑将 CSS、JSZip、Three.js 与 app.js 内联生成。
 
 ## 注意事项
