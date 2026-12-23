@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<title>星瑤世界模拟器</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">星</div>
+      <div>
+        <div class="brand-title">星瑤世界</div>
+        <div class="brand-sub">WORLD SANDBOX</div>
+      </div>
+      <button class="icon-btn sidebar-close" id="sidebarCloseBtn" title="收起菜单" aria-label="收起菜单">×</button>
+    </div>
+    <button class="btn btn-primary btn-block" id="newWorldBtn">+ 新建世界</button>
+    <div class="sidebar-label">工作区</div>
+    <div class="world-list" id="worldList"></div>
+    <div class="sidebar-footer">
+      <button class="btn btn-ghost btn-small" id="exportBtn">导出世界</button>
+      <button class="btn btn-ghost btn-small" id="importBtn">导入世界</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" title="工作区" aria-label="工作区">☰</button>
+      <div class="topbar-main">
+        <h1 id="worldTitle">—</h1>
+        <div class="subtitle" id="worldMeta"></div>
+      </div>
+      <div class="top-actions">
+        <div class="zoom-control" title="界面缩放（点击百分比恢复100%）">
+          <button class="zoom-btn" id="zoomOutBtn" title="缩小界面" aria-label="缩小界面">−</button>
+          <button class="zoom-label" id="zoomLabel" title="恢复100%">100%</button>
+          <button class="zoom-btn" id="zoomInBtn" title="放大界面" aria-label="放大界面">＋</button>
+        </div>
+        <button class="btn btn-ghost btn-small" id="rotateBtn" title="切换横屏/竖屏">⟳ 横竖屏</button>
+        <button class="btn btn-ghost btn-small" id="fullscreenBtn" title="全屏沙盘">⛶ 沙盘</button>
+        <button class="btn btn-ghost btn-small" id="renameBtn">重命名</button>
+        <button class="btn btn-ghost btn-small btn-danger" id="deleteWorldBtn">删除</button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="overview">推演台</button>
+      <button class="tab" data-tab="sandbox">沙盘视图</button>
+      <button class="tab" data-tab="rules">环境规则</button>
+      <button class="tab" data-tab="settings">世界设定</button>
+      <button class="tab" data-tab="factions">势力体系</button>
+      <button class="tab" data-tab="factionsInner">派系谱系</button>
+      <button class="tab" data-tab="characters">人物志</button>
+      <button class="tab" data-tab="races">种族图鉴</button>
+      <button class="tab" data-tab="systems">体系修炼</button>
+      <button class="tab" data-tab="institutions">机构沿革</button>
+      <button class="tab" data-tab="causality">因果链</button>
+      <button class="tab" data-tab="chronicle">编年史</button>
+      <button class="tab" data-tab="books">典籍馆</button>
+      <button class="tab" data-tab="reports">事件汇报</button>
+      <button class="tab" data-tab="import">文档导入</button>
+      <button class="tab" data-tab="history">日志趋势</button>
+    </nav>
+
+    <div class="content" id="content">
+      <section class="tab-panel active" id="tab-overview">
+        <div id="blankGuide" class="blank-guide" style="display:none"></div>
+        <div class="control-bar card">
+          <div class="control-left">
+            <select id="timeUnitSelect" title="推演时间单位（年/月/天）">
+              <option value="year">按年推演</option>
+              <option value="month">按月推演</option>
+              <option value="day">按天推演</option>
+            </select>
+            <button class="btn" id="stepBtn">推演一年</button>
+            <button class="btn btn-primary" id="playBtn">开始推演</button>
+            <select id="speedSelect" title="推演倍速">
+              <option value="1">1×</option>
+              <option value="2">2×</option>
+              <option value="4">4×</option>
+              <option value="8">8×</option>
+            </select>
+            <button class="btn" id="step10Btn">连续 10 年</button>
+            <button class="btn btn-ghost" id="resetSimBtn">重置</button>
+          </div>
+          <div class="turn-badge" id="turnBadge">第 0 年</div>
+        </div>
+        <div class="section-title">环境概览</div>
+        <div class="env-grid" id="envGrid"></div>
+        <div class="section-title">世界设定</div>
+        <div class="setting-summary card" id="settingSummary"></div>
+        <div class="section-title">势力状态</div>
+        <div class="faction-grid" id="factionGrid"></div>
+        <div class="section-title">✦ 伟力人物（万千伟力于一身）</div>
+        <div class="powerhouse-grid card" id="powerhouseGrid"></div>
+        <div class="section-title">最近事件</div>
+        <div class="log-preview card" id="logPreview"></div>
+      </section>
+
+      <section class="tab-panel" id="tab-sandbox">
+        <div class="card sandbox-card">
+          <div class="card-head">
+            <h2>世界沙盘</h2>
+            <div class="sandbox-tools">
+              <span class="hint">整块大陆固定版图，势力色块分区，内部郡县细界 · 点击查看详情</span>
+              <select class="map-style-select" id="mapStyleSelect" title="切换地图风格">
+                <option value="county" selected>固定郡县图</option>
+              </select>
+              <select class="map-style-select" id="subdivisionSelect" title="每个势力板块内再细分的份数（仅视觉，不影响推演）">
+                <option value="1" selected>细分 ×1</option>
+                <option value="3">细分 ×3</option>
+                <option value="5">细分 ×5</option>
+                <option value="8">细分 ×8</option>
+              </select>
+              <button class="btn btn-ghost btn-small" id="addMapGeoBtn">+ 添加地形</button>
+              <button class="btn btn-ghost btn-small" id="reflowContinentBtn" title="按固定算法重绘整块大陆与郡县边界">▦ 重绘版图</button>
+              <button class="btn btn-ghost btn-small" id="resetLayoutBtn2">重置布局</button>
+              <button class="btn btn-ghost btn-small" id="openPanelBtn">展开面板</button>
+            </div>
+          </div>
+          <div class="sandbox-tabs-inline">
+            <button class="sandbox-tab active" data-view="2d">2D 地图</button>
+            <button class="sandbox-tab" data-view="3d">诸天 3D</button>
+            <button class="btn btn-ghost btn-small" id="cosmosBackBtn" style="display:none">← 返回宇宙</button>
+          </div>
+          <div class="sandbox-wrap">
+            <div class="sandbox-host">
+              <div class="sandbox-view active" id="sandbox2d"></div>
+              <div class="sandbox-view" id="sandbox3d"></div>
+            </div>
+            <div class="sandbox-info" id="sandboxInfo"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-rules">
+        <div class="card">
+          <div class="card-head">
+            <h2>环境参数</h2>
+            <span class="hint">拖动滑杆，直接改变推演时的世界基底</span>
+          </div>
+          <div class="slider-grid" id="envSliders"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>自定义世界规则</h2>
+            <span class="hint">规则值高于 50 增强该方面，低于 50 削弱</span>
+          </div>
+          <div id="customRules" class="rule-list"></div>
+          <form id="ruleForm" class="rule-form">
+            <input type="text" id="ruleName" placeholder="规则名称，如：神谕降临" required>
+            <select id="ruleAspect">
+              <option value="resources">资源</option>
+              <option value="stability">稳定</option>
+              <option value="tech">科技</option>
+              <option value="conflict">冲突</option>
+              <option value="population">人口</option>
+            </select>
+            <input type="number" id="ruleValue" min="0" max="100" value="70" title="规则强度 0-100">
+            <button class="btn btn-primary btn-small" type="submit">添加规则</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-settings">
+        <div class="card">
+          <div class="card-head">
+            <h2>世界背景</h2>
+            <span class="hint">一段文字描述你的世界观基调</span>
+          </div>
+          <textarea id="worldDescription" rows="3" placeholder="例如：上古魔法衰退后，诸势力围绕遗迹与资源展开博弈……"></textarea>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>货币体系</h2>
+            <div class="head-actions">
+              <span class="hint">可增加多个货币，标注发行地区与相互汇率</span>
+              <button class="btn btn-small" id="addCurrencyBtn">+ 添加货币</button>
+            </div>
+          </div>
+          <div class="currency-list" id="currencyEditor"></div>
+          <div class="setting-preview" id="currencyPreview"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>世界格局与气氛</h2>
+            <span class="hint">选择会改变推演倾向，补充说明仅作设定记录</span>
+          </div>
+          <div class="setting-grid" id="worldToneEditor"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>✦ 超凡描述</h2>
+            <span class="hint">描述超凡力量的来源、规则与代价；也会从文档导入中自动识别</span>
+          </div>
+          <textarea id="worldSupernatural" rows="3" class="wide-textarea" placeholder="例如：超凡力量源自上古遗迹的星辉之力，修士借灵脉施法，但每次使用都会受到遗迹低语的侵蚀……"></textarea>
+          <div class="hint" style="margin-top:6px">世界是否产生超凡体系由下方「体系演化倾向」决定；此处描述会影响推演中的地形异变与人物传记。</div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>体系演化倾向</h2>
+            <span class="hint">决定推演中世界是否会自行诞生超凡体系；科技世界可不产生修炼体系</span>
+          </div>
+          <div class="setting-grid" id="evolutionEditor"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>地理版图（山川湖海）</h2>
+            <button class="btn btn-small" id="addGeoBtn">+ 添加地形</button>
+          </div>
+          <span class="hint">所有地形平铺拼成一整块大陆：可添加大陆、海洋、湖泊、山脉、森林、沙漠、岛屿等，自定义大小与超凡描述。可填写习俗与律法作为推演参考。攻占会改变版图大小，超凡力量可改写地形。</span>
+          <div id="geoEditor" class="geo-editor"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>诸天星球（宇宙沙盘）</h2>
+            <div class="head-actions">
+              <span class="hint">多星球世界观；每个星球可划分大陆板块与归属势力</span>
+              <button class="btn btn-small" id="addBodyBtn">+ 添加星球</button>
+            </div>
+          </div>
+          <div id="cosmosEditor" class="cosmos-editor"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>纪年与时间线</h2>
+            <button class="btn btn-small" id="addTimelineBtn">+ 添加纪年</button>
+          </div>
+          <span class="hint">标记关键历史节点，推演会显示当前所处时代</span>
+          <div id="timelineEditor" class="timeline-editor"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>自由设定条目</h2>
+            <span class="hint">记录任何你想补充的世界规则或背景</span>
+          </div>
+          <div id="customNotes" class="rule-list"></div>
+          <form id="noteForm" class="rule-form note-form">
+            <input type="text" id="noteKey" placeholder="设定项，如：魔法税" required>
+            <input type="text" id="noteValue" placeholder="内容，如：施法者需缴纳 10% 收入" required>
+            <button class="btn btn-primary btn-small" type="submit">添加</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-factions">
+        <div class="card">
+          <div class="card-head">
+            <h2>势力列表</h2>
+            <div class="head-actions">
+              <button class="btn btn-small" id="addFactionBtn">+ 添加势力</button>
+              <button class="btn btn-small btn-primary" id="showSandboxBtn">显示沙盘</button>
+            </div>
+          </div>
+          <span class="hint">仅人口、财富、军力为可量化数值；科技/影响力/士气由方针策略与设定推动，不直接显示数字。可指定势力坐落地区。</span>
+          <div id="factionEditor" class="faction-editor"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>外交关系</h2>
+            <span class="hint">修改关系会立即影响后续推演</span>
+          </div>
+          <div id="relationMatrix" class="relation-wrap"></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-factionsInner">
+        <div class="card">
+          <div class="card-head">
+            <h2>派系谱系</h2>
+            <span class="hint">每个势力内部由理念不同的派系构成，派系间会争斗、夺位或被清算；大势力内还有家族、宗门等次级组织。</span>
+          </div>
+          <div id="cliqueEditor" class="clique-editor"></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-characters">
+        <div class="card">
+          <div class="card-head">
+            <h2>人物志</h2>
+            <div class="head-actions">
+              <button class="btn btn-small" id="addCharacterBtn">+ 添加人物</button>
+              <button class="btn btn-small btn-primary" id="showCharSandboxBtn">在沙盘定位</button>
+            </div>
+          </div>
+          <span class="hint">人物为定性设定：选择来历、所属势力、年纪、种族、称号，这些会成为各势力对其态度的参考，进而影响所属势力。人物无量化数值，年纪随推演逐年增长。</span>
+          <div id="characterEditor" class="character-editor"></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-races">
+        <div class="card">
+          <div class="card-head">
+            <h2>种族图鉴</h2>
+            <button class="btn btn-small" id="addRaceBtn">+ 新建种族</button>
+          </div>
+          <span class="hint">种族属性加成按各势力人口占比影响推演；可填写种族描述与人口特征描述（特指人口）。可编辑预设种族或创建全新种族。</span>
+          <div id="raceEditor" class="race-editor"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>自定义特质</h2>
+            <span class="hint">特质会改变势力每年的属性变化</span>
+          </div>
+          <div id="traitEditor" class="trait-editor"></div>
+          <form id="traitForm" class="rule-form trait-form">
+            <input type="text" id="traitName" placeholder="特质名称，如：勤劳" required>
+            <span class="hint">军/财/科加成</span>
+            <input type="number" id="traitMil" placeholder="军力" value="0">
+            <input type="number" id="traitWealth" placeholder="财富" value="0">
+            <input type="number" id="traitTech" placeholder="科技" value="0">
+            <button class="btn btn-primary btn-small" type="submit">添加特质</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>自定义随机事件</h2>
+            <button class="btn btn-small" id="addEventBtn">+ 添加事件</button>
+          </div>
+          <span class="hint">自定义事件按概率在推演中随机触发</span>
+          <div id="eventEditor" class="event-editor"></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-systems">
+        <div class="card">
+          <div class="card-head">
+            <h2>体系 / 修炼体系</h2>
+            <div class="head-actions">
+              <span class="hint">自定义修炼、魔法、武道等体系及其境界阶梯；人物与势力可归属体系</span>
+              <button class="btn btn-small" id="addSystemBtn">+ 新建体系</button>
+            </div>
+          </div>
+          <span class="hint">可从预设快速创建；境界由低到高排列，人物境界越高对势力加成越强、寿命越长。势力之主与人物均在此选择体系与境界。</span>
+          <div class="system-presets" id="systemPresets"></div>
+          <div id="systemEditor" class="system-editor"></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-institutions">
+        <div class="card">
+          <div class="card-head">
+            <h2>机构沿革 · 政体与官署</h2>
+            <span class="hint">各势力的权力体系（政体）与行政部门；事件会令体系倾覆、部门增减，一切皆有因果</span>
+          </div>
+          <div id="institutionEditor" class="institution-editor"></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-causality">
+        <div class="card">
+          <div class="card-head">
+            <h2>因果链</h2>
+            <div class="head-actions">
+              <select id="causalityFilter">
+                <option value="all">全部类型</option>
+                <option value="regime">政变</option>
+                <option value="bureau">机构调整</option>
+                <option value="official">人事任免</option>
+                <option value="race">种族诞生</option>
+                <option value="system">体系演化</option>
+                <option value="disaster">灾变</option>
+                <option value="war">战争</option>
+                <option value="scheme">阴谋</option>
+                <option value="birth">新生</option>
+                <option value="succession">继承</option>
+              </select>
+              <button class="btn btn-ghost btn-small" id="clearCausalityBtn">清空</button>
+            </div>
+          </div>
+          <span class="hint">每一次重大变化都记录了「前因 → 后果」，世界由此环环相扣地演化。</span>
+          <div id="causalityList" class="causality-list"></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-chronicle">
+        <div class="card">
+          <div class="card-head">
+            <h2>世界编年史</h2>
+            <div class="head-actions">
+              <select id="chronicleFilter">
+                <option value="all">全部类别</option>
+                <option value="politics">政治</option>
+                <option value="war">战争</option>
+                <option value="diplomacy">外交</option>
+                <option value="culture">文化</option>
+                <option value="disaster">灾变</option>
+                <option value="tech">科技</option>
+                <option value="person">人物</option>
+                <option value="other">其他</option>
+              </select>
+              <button class="btn btn-small" id="addChronicleBtn">+ 记录事件</button>
+            </div>
+          </div>
+          <span class="hint">按年份排列的大事记。推演中的重大事件会自动沉淀，也可手动补录或编辑。</span>
+          <div id="chronicleList" class="chronicle-list"></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-books">
+        <div class="card">
+          <div class="card-head">
+            <h2>典籍馆 · 传记 / 史记 / 经验书</h2>
+            <div class="head-actions">
+              <select id="bookFilter">
+                <option value="all">全部典籍</option>
+                <option value="biography">人物传记</option>
+                <option value="history">史书史记</option>
+                <option value="experience">经验秘典</option>
+                <option value="treatise">学术专著</option>
+              </select>
+              <button class="btn btn-small" id="addBookBtn">+ 撰写典籍</button>
+            </div>
+          </div>
+          <span class="hint">世界中的史官与学者会把人物生平、时代大事、修行经验写成书；其他角色可研读典籍获取知识、提升境界。</span>
+          <div id="bookList" class="book-list"></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-reports">
+        <div class="card">
+          <div class="card-head">
+            <h2>细分信息事件汇报</h2>
+            <div class="head-actions">
+              <select id="reportLevelFilter" title="按层级筛选">
+                <option value="all">全部层级</option>
+                <option value="world">世界 · 年</option>
+                <option value="nation">国家 · 月/日</option>
+                <option value="region">地区 · 日</option>
+                <option value="city">城市 · 日</option>
+                <option value="village">乡村 · 日</option>
+              </select>
+              <select id="reportEntityFilter" title="按对象筛选"><option value="all">全部对象</option></select>
+              <button class="btn btn-ghost btn-small" id="reseedLocalBtn">重划地方势力</button>
+              <button class="btn btn-ghost btn-small" id="clearReportsBtn">清空汇报</button>
+            </div>
+          </div>
+          <span class="hint">世界层级按年总报；国家层级按月与日汇报；地区、城市与乡村按日汇报。每条汇报都记录前因与影响。</span>
+          <div class="report-timeline" id="reportList"></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-import">
+        <div class="card">
+          <div class="card-head">
+            <h2>文档导入 · 智能识别</h2>
+            <span class="hint">导入 docx / txt / md / json / csv 设定，自动识别世界、势力、地区、种族、人物、编年史与规则</span>
+          </div>
+          <div class="import-dropzone" id="importDropzone">
+            <div class="dropzone-icon">📄</div>
+            <div class="dropzone-title">拖拽文档到此处，或点击选择文件</div>
+            <div class="dropzone-sub">支持 .docx（Word）.txt .md .json .csv .yaml，自由格式也可识别</div>
+            <input type="file" id="docFileInput" accept=".docx,.txt,.md,.json,.csv,.yaml,.yml,.log" hidden>
+          </div>
+          <div class="import-presets">
+            <span class="hint">快速体验：</span>
+            <button class="btn btn-ghost btn-small" id="loadSampleDocBtn">载入示例设定文档</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>文本粘贴识别</h2>
+            <span class="hint">直接粘贴设定文本，支持自然语言描述</span>
+          </div>
+          <textarea id="pasteDocText" rows="8" placeholder="粘贴你的世界设定文本，例如：&#10;&#10;世界名称：破碎大陆&#10;这是一个魔法与蒸汽并存的时代，三大势力割据。&#10;晨曦王国 人口68 财富62 军力58 科技42 —— 信仰光明的古老王国&#10;铁誓军团 人口55 军力76 科技38 —— 好战的边境军团&#10;星辉学会 科技82 财富58 —— 掌握失传技术的学者组织&#10;晨曦王国与铁誓军团敌对"></textarea>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-primary btn-small" id="parsePasteBtn">识别文本</button>
+          </div>
+        </div>
+        <div class="card" id="importPreviewCard" style="display:none">
+          <div class="card-head">
+            <h2>识别结果预览</h2>
+            <span class="hint" id="importPreviewSummary"></span>
+          </div>
+          <div id="importPreview" class="import-preview"></div>
+          <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-primary" id="confirmImportBtn">导入为新世界</button>
+            <button class="btn" id="mergeImportBtn">合并到当前世界</button>
+            <button class="btn btn-ghost" id="cancelImportBtn">取消</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-history">
+        <div class="card">
+          <div class="card-head">
+            <h2>势力发展趋势</h2>
+            <select id="metricSelect">
+              <option value="influence">影响力</option>
+              <option value="military">军力</option>
+              <option value="wealth">财富</option>
+              <option value="population">人口</option>
+              <option value="morale">士气</option>
+              <option value="tech">科技</option>
+            </select>
+          </div>
+          <div class="chart" id="chart"></div>
+          <div class="legend" id="chartLegend"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>推演日志</h2>
+            <button class="btn btn-ghost btn-small" id="clearLogBtn">清空日志</button>
+          </div>
+          <div id="fullLog" class="full-log"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 全局沙盘浮层：默认不遮挡主内容 -->
+  <div class="sandbox-panel" id="sandboxPanel">
+    <div class="sandbox-header">
+      <div class="sandbox-title">世界沙盘</div>
+      <div class="sandbox-tabs">
+        <button class="sandbox-tab active" data-view="2d">2D</button>
+        <button class="sandbox-tab" data-view="3d">3D</button>
+        <select class="map-style-select" id="panelMapStyleSelect" title="切换地图风格">
+          <option value="county" selected>固定郡县图</option>
+        </select>
+        <select class="map-style-select" id="panelSubdivisionSelect" title="每个势力板块内再细分的份数（仅视觉，不影响推演）">
+          <option value="1" selected>细分 ×1</option>
+          <option value="3">细分 ×3</option>
+          <option value="5">细分 ×5</option>
+          <option value="8">细分 ×8</option>
+        </select>
+        <button class="sandbox-close" id="sandboxClose" title="收起">×</button>
+      </div>
+    </div>
+    <div class="sandbox-body">
+      <div class="sandbox-view active" id="panelSandbox2d"></div>
+      <div class="sandbox-view" id="panelSandbox3d"></div>
+    </div>
+    <div class="sandbox-info" id="panelSandboxInfo"></div>
+  </div>
+</div>
+
+<div class="sidebar-scrim" id="sidebarScrim"></div>
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="jszip.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

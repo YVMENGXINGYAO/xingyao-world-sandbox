@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>典籍馆 · 交互演示</title>
+<style>
+  :root{
+    --paper:#f6efe0; --paper2:#efe4cd; --ink:#2f2a22; --ink2:#5b5140;
+    --line:#cbb994; --accent:#8a5a2b; --accent2:#b8863b; --gold:#c9a227;
+    --bio:#b8863b; --hist:#3f6f9e; --exp:#7a4fa3; --treat:#2f8a72;
+    --shadow:0 6px 20px rgba(70,50,20,.16);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:
+    radial-gradient(circle at 20% 10%,#fbf6ea,transparent 55%),
+    radial-gradient(circle at 90% 80%,#efe2c6,transparent 50%),var(--paper);
+    color:var(--ink);min-height:100vh}
+  .wrap{max-width:1240px;margin:0 auto;padding:22px 20px 60px}
+  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    border-bottom:2px solid var(--line);padding-bottom:16px;margin-bottom:20px}
+  .seal{width:56px;height:56px;flex:none;border-radius:8px;background:var(--accent);
+    color:#fff;display:flex;align-items:center;justify-content:center;font-family:serif;
+    font-size:30px;font-weight:800;box-shadow:var(--shadow);border:2px solid #6d421d}
+  h1{font-family:"Songti SC","STSong",serif;font-size:26px;margin:0;letter-spacing:2px}
+  .sub{color:var(--ink2);font-size:13px;margin-top:4px}
+  .head-spacer{flex:1}
+  .stat{display:flex;gap:18px;flex-wrap:wrap}
+  .stat div{text-align:center;min-width:52px}
+  .stat b{display:block;font-size:20px;color:var(--accent);font-variant-numeric:tabular-nums}
+  .stat span{font-size:11px;color:var(--ink2)}
+
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px;
+    background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  button{font-family:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;
+    color:var(--ink);border-radius:8px;padding:8px 14px;font-size:13px;transition:.15s}
+  button:hover{border-color:var(--accent);transform:translateY(-1px)}
+  button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+  button.ghost{background:transparent}
+  select,input,textarea{font-family:inherit;font-size:13px;border:1px solid var(--line);
+    border-radius:7px;padding:7px 9px;background:#fff;color:var(--ink)}
+  .toolbar .label{font-size:12px;color:var(--ink2)}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;
+    background:#efe3c9;border:1px solid var(--line);color:var(--ink2)}
+
+  .layout{display:grid;grid-template-columns:1fr 330px;gap:20px;align-items:start}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}}
+
+  .card{background:rgba(255,255,255,.62);border:1px solid var(--line);border-radius:14px;
+    padding:18px;box-shadow:var(--shadow)}
+  .card h2{font-family:"Songti SC",serif;font-size:19px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  .card .hint{font-size:12px;color:var(--ink2);margin-bottom:14px;line-height:1.6}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .filters button{padding:6px 12px;font-size:12px}
+  .filters button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+  .books{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+  .book{background:linear-gradient(180deg,#fffdf7,#f7f0df);border:1px solid var(--line);
+    border-radius:12px;padding:14px;position:relative;overflow:hidden;transition:.18s;
+    border-left:5px solid var(--bio)}
+  .book:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(70,50,20,.2)}
+  .book[data-type=history]{border-left-color:var(--hist)}
+  .book[data-type=experience]{border-left-color:var(--exp)}
+  .book[data-type=treatise]{border-left-color:var(--treat)}
+  .book-top{display:flex;gap:11px;align-items:flex-start}
+  .book-icon{width:42px;height:50px;flex:none;border-radius:4px 8px 8px 4px;
+    background:linear-gradient(135deg,var(--bio),#7a5220);color:#fff;display:flex;
+    align-items:center;justify-content:center;font-family:serif;font-size:24px;font-weight:800;
+    box-shadow:inset -4px 0 8px rgba(0,0,0,.18)}
+  .book[data-type=history] .book-icon{background:linear-gradient(135deg,var(--hist),#22446a)}
+  .book[data-type=experience] .book-icon{background:linear-gradient(135deg,var(--exp),#4e2f6d)}
+  .book[data-type=treatise] .book-icon{background:linear-gradient(135deg,var(--treat),#1d5c4a)}
+  .btitle{font-family:"Songti SC",serif;font-size:16px;font-weight:700;line-height:1.3}
+  .bmeta{font-size:11px;color:var(--ink2);margin-top:5px;line-height:1.5}
+  .bcontent{font-size:12.5px;line-height:1.7;color:#403a2f;margin-top:11px;
+    background:#f3ead4;border-radius:8px;padding:9px 11px;max-height:118px;overflow:auto;white-space:pre-wrap}
+  .bknow{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+  .bknow span{font-size:10.5px;background:#e7dcc0;border-radius:99px;padding:2px 8px;color:#5a4a2c}
+  .breaders{font-size:11px;color:var(--ink2);margin-top:9px}
+  .bctrl{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .bctrl select{flex:1;min-width:120px;font-size:12px;padding:5px 7px}
+  .bctrl button{padding:5px 12px;font-size:12px}
+  .empty{padding:40px;text-align:center;color:var(--ink2);font-size:13px}
+
+  .side .card+.card{margin-top:16px}
+  .person{display:flex;align-items:center;gap:9px;padding:9px 6px;border-bottom:1px dashed var(--line)}
+  .person:last-child{border-bottom:none}
+  .avatar{width:34px;height:34px;flex:none;border-radius:50%;background:var(--accent2);
+    color:#fff;display:flex;align-items:center;justify-content:center;font-family:serif;font-weight:700}
+  .pinfo{flex:1;min-width:0}
+  .pname{font-size:13px;font-weight:600}
+  .pdesc{font-size:10.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .realm{font-size:10px;color:var(--exp);font-weight:600}
+  .know-count{font-size:10px;background:#efe3c9;border-radius:99px;padding:1px 7px;color:var(--ink2)}
+
+  .log{max-height:210px;overflow:auto;font-size:11.5px;line-height:1.7}
+  .log div{padding:5px 0;border-bottom:1px dashed var(--line)}
+  .log .yr{color:var(--accent);font-weight:700;margin-right:5px}
+  .log .tag{font-size:10px;padding:1px 6px;border-radius:4px;background:#e7dcc0;margin-right:5px}
+  .log .tag.eld{background:#e3d3ef;color:#5a2f78}
+
+  .modal-mask{position:fixed;inset:0;background:rgba(40,30,15,.5);display:none;
+    align-items:center;justify-content:center;z-index:50;padding:20px}
+  .modal-mask.show{display:flex}
+  .modal{background:var(--paper);border:1px solid var(--line);border-radius:14px;
+    padding:22px;width:min(440px,100%);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .modal h3{font-family:"Songti SC",serif;margin:0 0 14px;font-size:20px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12px;color:var(--ink2);margin-bottom:5px}
+  .field input,.field select,.field textarea{width:100%}
+  .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+
+  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;padding:11px 22px;border-radius:10px;font-size:13px;
+    opacity:0;transition:.25s;pointer-events:none;z-index:80;box-shadow:var(--shadow)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .flash{animation:fl .8s}
+  @keyframes fl{0%{background:#fff3c4}100%{background:transparent}}
+  .note{background:#f3ead4;border:1px dashed var(--line);border-radius:8px;padding:10px 12px;
+    font-size:11.5px;color:var(--ink2);line-height:1.6;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="seal">籍</div>
+    <div>
+      <h1>典籍馆 · 交互演示</h1>
+      <div class="sub">人物传记 · 史书史记 · 经验秘典 · 学术专著 —— 有人著书，有人研读，知识由此流转</div>
+    </div>
+    <div class="head-spacer"></div>
+    <div class="stat">
+      <div><b id="sYear">0</b><span>纪年</span></div>
+      <div><b id="sBooks">0</b><span>典籍</span></div>
+      <div><b id="sReads">0</b><span>研读</span></div>
+      <div><b id="sKnow">0</b><span>知识条目</span></div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <span class="label">世界气氛</span>
+    <select id="atmos">
+      <option value="hopeful">希望</option>
+      <option value="tense" selected>紧张</option>
+      <option value="eerie">诡谲</option>
+      <option value="chaos">荒诞</option>
+    </select>
+    <button class="ghost" id="btnCthulhu">☠ 注入克苏鲁眷族</button>
+    <button class="primary" id="btnStep">推演一年</button>
+    <button id="btnStep10">连续十年</button>
+    <button class="ghost" id="btnReset">重置</button>
+    <span class="badge" id="semBadge">语义标签：无</span>
+  </div>
+
+  <div class="layout">
+    <div class="card">
+      <h2>📚 典籍馆藏</h2>
+      <div class="hint">点击「撰写典籍」让史官著书；每本书结构不同、内容各异。选择角色研读，知识会转化为学识与境界。</div>
+      <div class="filters" id="filters">
+        <button class="on" data-f="all">全部</button>
+        <button data-f="biography">人物传记</button>
+        <button data-f="history">史书史记</button>
+        <button data-f="experience">经验秘典</button>
+        <button data-f="treatise">学术专著</button>
+        <button class="primary" id="btnWrite" style="margin-left:auto">＋ 撰写典籍</button>
+      </div>
+      <div class="books" id="books"></div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h2>👥 世界人物</h2>
+        <div class="hint">研读典籍后，此处会实时更新其境界与知识。</div>
+        <div id="people"></div>
+      </div>
+      <div class="card">
+        <h2>📜 推演纪事</h2>
+        <div class="log" id="log"></div>
+        <div class="note" id="note">提示：切换「诡谲」气氛并注入克苏鲁眷族后推演，可看到不可名状的知识与低语事件真正参与推演。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="mask">
+  <div class="modal">
+    <h3>✍ 撰写典籍</h3>
+    <div class="field"><label>典籍类型</label><select id="wType">
+      <option value="biography">人物传记</option>
+      <option value="history">史书史记</option>
+      <option value="experience">经验秘典</option>
+      <option value="treatise">学术专著</option>
+    </select></div>
+    <div class="field"><label>被记录对象（传记 / 经验书指主角）</label><select id="wSubject"></select></div>
+    <div class="field"><label>书名（留空自动生成）</label><input id="wTitle" placeholder="如：星辉秘典"></div>
+    <div class="modal-actions">
+      <button class="ghost" id="wCancel">取消</button>
+      <button class="primary" id="wOk">著书</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 简化推演引擎（行为与主程序一致） ============ */
+const BOOK_TYPES={
+  biography:{name:'人物传记',icon:'传',color:'#b8863b'},
+  history:{name:'史书史记',icon:'史',color:'#3f6f9e'},
+  experience:{name:'经验秘典',icon:'术',color:'#7a4fa3'},
+  treatise:{name:'学术专著',icon:'论',color:'#2f8a72'}
+};
+const TITLE_A=['星辉','晨曦','铁誓','苍澜','赤霄','玄冥','银月','琥珀','凛冬','流沙','碧落','归墟','云梦','上古','残卷','秘传'];
+const TITLE_B={biography:['列传','本纪','行状','传记','生平录'],history:['史记','编年','实录','纪事','通史','春秋'],
+  experience:['秘典','心法','手札','要诀','经验谈','奥义','宝鉴'],treatise:['论','疏','考','志','学说','要义']};
+const OPENERS=['史官谨记','余尝闻','盖闻天地之间','此编所载','据旧档所录','愚以为','昔者有言','今据所见'];
+const ASPECTS={experience:['入门心法','吐纳之术','御气要诀','战斗经验','炼制仪式','感悟顿悟','常见误区','进阶瓶颈'],
+  history:['外交与盟约','边境战事','王权更替','灾变应对','经济货币','学术异象','民间疾苦','地方割据'],
+  treatise:['理论与源流','实证考察','学说辩难','应用局限','历史沿革','邻近学科'],
+  biography:['少年时候','壮年抉择','晚年归隐','交友师承','最险一战','治政主张']};
+const INSIGHTS=['凡大道至简，贵在持之以恒','知者与智者常在一步之隔','盛衰无常，唯识时务者为俊杰','凡事预则立，不预则废','强弱之势，不在一时','学然后知不足，行然后知困'];
+const REALMS=['凡人','炼气','筑基','金丹','元婴','化神','炼虚','合体','大乘'];
+const SEMANTIC=[
+  {re:/克苏鲁|旧日|古神|外神|不可名状|触手|深渊|无面/,key:'eldritch',bonus:{tech:.7,morale:-.9}},
+  {re:/诡异|诡谲|神秘|异怪|异常|邪神|未知/,key:'unfamiliar',bonus:{tech:.5,morale:-.4}},
+  {re:/疯狂|癫狂|扭曲|幻觉|梦魇|恐惧/,key:'madness',bonus:{morale:-1.1,tech:.3}},
+  {re:/好战|骁勇|尚武|征伐/,key:'warlike',bonus:{military:1.4}},
+  {re:/智慧|聪慧|博学|睿智/,key:'wise',bonus:{tech:1.0}},
+  {re:/商业|贸易|财富|精明/,key:'commerce',bonus:{wealth:1.2}}
+];
+function semanticOf(t){t=String(t||'');const acc={tech:0,morale:0,military:0,wealth:0},tags=[];
+  SEMANTIC.forEach(r=>{if(r.re.test(t)){tags.push(r.key);Object.keys(r.bonus).forEach(k=>acc[k]+=r.bonus[k]);}});
+  return {bonuses:acc,tags};}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+
+let W;
+function initWorld(){
+  W={year:1,atmos:'tense',books:[],log:[],races:[],
+    characters:[
+      {id:'c1',name:'伊莱',title:'首席学者',role:'scholar',realm:6,system:'魔法',bio:'破解古代星文的学者，掌握诸多失传知识。',events:[{turn:0,text:'破解古代星文，执掌星辉学会。'},{turn:3,text:'在浮空岛观测到重力异常。'}],knowledge:[]},
+      {id:'c2',name:'阿尔文',title:'晨曦之王',role:'leader',realm:3,system:'修仙',bio:'自遗迹之战归来的年轻君主，誓言重振王庭。',events:[{turn:0,text:'继承晨曦王庭，加冕为王。'}],knowledge:[]},
+      {id:'c3',name:'卡洛',title:'军团统帅',role:'general',realm:2,system:'武道',bio:'出身行伍的统帅，信奉以战止战。',events:[{turn:1,text:'率军击退边境入侵。'}],knowledge:[]},
+      {id:'c4',name:'莉娜',title:'神殿先知',role:'advisor',realm:2,system:'修仙',bio:'能听见遗迹低语的预言者。',events:[{turn:2,text:'于月蚀之夜得神谕。'}],knowledge:[]}
+    ]};
+  writeBook({type:'biography',subjectId:'c2'});
+  writeBook({type:'history'});
+  logEvent('纪元开启，典籍馆初具藏书。','起');
+}
+function person(id){return W.characters.find(c=>c.id===id);}
+function realmName(c){return REALMS[Math.min(c.realm||0,REALMS.length-1)];}
+
+function composeBook(type,subjectId){
+  const p=person(subjectId),n=W.books.filter(b=>b.type===type).length,c=[],k=[];
+  const opener=OPENERS[n%OPENERS.length],list=ASPECTS[type]||ASPECTS.treatise,aspect=list[n%list.length],ins=INSIGHTS[n%INSIGHTS.length];
+  if(type==='biography'&&p){
+    const ev=(p.events||[]).slice(-6);
+    c.push('《'+p.name+'传》');
+    c.push(opener+'：'+(p.title?p.title+'「'+p.name+'」':p.name)+'，'+p.bio);
+    c.push('本传侧重其'+aspect+'。');
+    c.push(ev.length?'生平要事：'+ev.map(e=>'第'+e.turn+'年，'+e.text).join('；')+'。':'其事迹散见于当代记载，尚待后人补录。');
+    c.push('论曰：'+ins+'。');
+    k.push(p.name+'的生平事迹',aspect,realmName(p)+'的修行见闻');
+  }else if(type==='history'){
+    const all=W.log.slice(-8),start=Math.max(0,W.log.length-8-(n%3)*2),items=W.log.slice(start,start+6);
+    c.push('第'+W.year+'年 · '+aspect+'纪要');
+    c.push('当世诸国并立，'+opener+'，述其'+aspect+'。');
+    c.push(items.length?'大事记：'+items.map(l=>'第'+l.year+'年，'+l.text).join('；')+'。':'未有详录，仅记其时势大局。');
+    c.push('史官曰：'+ins+'。');
+    k.push('第'+W.year+'年编年',aspect,'局势因果沿革');
+  }else if(type==='experience'&&p){
+    c.push('《'+(p.system||'阅历')+'·'+aspect+'》');
+    c.push('此编'+p.name+'（'+realmName(p)+'）所悟'+(p.system||'阅历')+'之'+aspect+'。'+opener+'。');
+    c.push('大要：'+p.bio+'。');
+    const ev=(p.events||[]).slice(-3);if(ev.length)c.push('亲身经历：'+ev.map(e=>e.text).join('；')+'。');
+    c.push('心得：'+ins+'。学者宜自验之，不可尽信书。');
+    k.push((p.system||'阅历')+'·'+aspect,realmName(p)+'阶段心得',ins);
+  }else{
+    const topic=p?p.name:aspect;
+    c.push('《'+topic+BOOK_TYPES[type].name+'》');
+    c.push(opener+'，专论'+topic+'之'+aspect+'。汇当代见闻而成，以资后学。'+ins+'。');
+    k.push(topic+'·'+aspect,'当世见闻',ins);
+  }
+  return {content:c.join('\n'),knowledge:k};
+}
+function writeBook(opts){
+  const type=BOOK_TYPES[opts.type]?opts.type:'treatise';
+  const idx=W.books.filter(b=>b.type===type).length;
+  const comp=composeBook(type,opts.subjectId||'');
+  const title=opts.title||pick(TITLE_A)+(opts.subjectId&&person(opts.subjectId)?person(opts.subjectId).name.replace(/[·\s]/g,''):pick(TITLE_B[type]));
+  const b={id:'b'+(++W._bid),title,type,authorId:opts.subjectId||'c1',subjectId:opts.subjectId||'',
+    year:W.year,content:comp.content,knowledge:comp.knowledge,quality:ri(55,92),readers:[]};
+  W.books.push(b);
+  logEvent('《'+title+'》成书，'+(BOOK_TYPES[type].name)+'流传于世。','著');
+  return b;
+}
+function readBook(bookId,charId){
+  const b=W.books.find(x=>x.id===bookId),p=person(charId);
+  if(!b||!p)return null;
+  if((b.readers||[]).some(r=>r.characterId===charId))return null;
+  const gain=Math.max(1,Math.round(b.quality*.3+b.knowledge.length*4+ri(-3,6)));
+  b.readers.push({characterId:charId,year:W.year,gain});
+  b.knowledge.forEach(k=>{if(p.knowledge.indexOf(k)<0)p.knowledge.push(k);});
+  let up=false;
+  if(gain>=26&&p.realm<REALMS.length-1){p.realm++;up=true;}
+  p.events.push({turn:W.year,text:'研读《'+b.title+'》，'+(up?'境界提升至'+realmName(p):'学识大增')+'。'});
+  logEvent(p.name+'研读《'+b.title+'》，'+(up?'境界突破至'+realmName(p)+'！':'学识 +'+gain)+'。',up?'突':'读');
+  return {gain,up};
+}
+function logEvent(text,tag){W.log.push({year:W.year,text,tag});if(W.log.length>120)W.log.shift();}
+function step(){
+  W.year++;
+  // 自动著书（受信息流通影响，这里以固定概率模拟）
+  if(Math.random()<.33){
+    const scholars=W.characters.filter(c=>c.status!=='dead'&&(c.role==='scholar'||c.role==='advisor'||c.realm>=3));
+    const author=pick(scholars);
+    const roll=Math.random();let type,subject='';
+    if(roll<.34){const notable=W.characters.filter(c=>c.id!==author.id);type='biography';subject=pick(notable).id;}
+    else if(roll<.62){type='history';}
+    else{type='experience';subject=author.id;}
+    if(!(W.books.some(b=>b.type===type&&b.subjectId===subject&&b.authorId===author.id)))writeBook({type,subjectId:subject});
+  }
+  // 诡异/克苏鲁语义事件
+  const cth=W.races.filter(r=>r.sem&&r.sem.tags.indexOf('eldritch')>=0);
+  if(cth.length&&Math.random()<.55){
+    logEvent('【不可名状】'+pick(W.characters).name+'于典籍中窥见陌生星象，禁忌知识徒增，人心惶惶。','eld');
+  }else if(W.atmos==='eerie'&&Math.random()<.5){
+    logEvent(pick(W.characters).name+'记录到无法解释的低语，知识增长却心神不宁。','异');
+  }
+  // 角色主动研读
+  W.characters.forEach(c=>{
+    if(c.status==='dead')return;
+    if(Math.random()>.42)return;
+    const unread=W.books.filter(b=>!(b.readers||[]).some(r=>r.characterId===c.id));
+    if(!unread.length)return;
+    const b=unread.sort((x,y)=>y.quality-x.quality)[0];
+    readBook(b.id,c.id);
+  });
+  render();
+}
+
+/* ============ 渲染 ============ */
+let filter='all',flashId='';
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function render(){
+  document.getElementById('sYear').textContent=W.year;
+  document.getElementById('sBooks').textContent=W.books.length;
+  document.getElementById('sReads').textContent=W.books.reduce((s,b)=>s+b.readers.length,0);
+  document.getElementById('sKnow').textContent=W.characters.reduce((s,c)=>s+c.knowledge.length,0);
+  const sem=[...new Set(W.races.flatMap(r=>(r.sem?.tags)||[]))];
+  document.getElementById('semBadge').textContent='语义标签：'+(sem.length?sem.join('、'):'无');
+  // 书籍
+  const list=W.books.filter(b=>filter==='all'||b.type===filter);
+  const box=document.getElementById('books');
+  box.innerHTML=list.length?list.map(b=>{
+    const readers=b.readers.map(r=>{const p=person(r.characterId);return p?p.name+'('+r.gain+')':'';}).join('、');
+    const opts=W.characters.filter(c=>c.status!=='dead'&&!b.readers.some(r=>r.characterId===c.id))
+      .map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('');
+    return '<div class="book '+(flashId===b.id?'flash':'')+'" data-type="'+b.type+'" data-id="'+b.id+'">'+
+      '<div class="book-top"><div class="book-icon">'+BOOK_TYPES[b.type].icon+'</div><div>'+
+      '<div class="btitle">'+esc(b.title)+'</div><div class="bmeta">'+BOOK_TYPES[b.type].name+' · 第'+b.year+'年 · '+esc(person(b.authorId)?.name||'佚名')+' 撰</div></div></div>'+
+      '<div class="bcontent">'+esc(b.content)+'</div>'+
+      '<div class="bknow">'+b.knowledge.map(k=>'<span>'+esc(k)+'</span>').join('')+'</div>'+
+      '<div class="breaders">质量 '+b.quality+' · 读者：'+(readers?esc(readers):'尚无')+'</div>'+
+      '<div class="bctrl"><select data-read="'+b.id+'">'+opts+'</select>'+
+      '<button class="primary" data-act="read" data-id="'+b.id+'">研读</button></div></div>';
+  }).join(''):'<div class="empty">此分类暂无典籍，点击「撰写典籍」添加。</div>';
+  flashId='';
+  // 人物
+  document.getElementById('people').innerHTML=W.characters.map(c=>
+    '<div class="person"><div class="avatar">'+esc(c.name.slice(0,1))+'</div><div class="pinfo">'+
+    '<div class="pname">'+esc(c.name)+' <span class="realm">'+realmName(c)+'</span></div>'+
+    '<div class="pdesc">'+(c.title||'')+' · '+esc(c.bio)+'</div></div>'+
+    '<span class="know-count">'+c.knowledge.length+' 知</span></div>').join('');
+  // 日志
+  document.getElementById('log').innerHTML=W.log.slice(-30).reverse().map(l=>
+    '<div><span class="yr">第'+l.year+'年</span><span class="tag '+(l.tag==='eld'?'eld':'')+'">'+esc(l.tag)+'</span>'+esc(l.text)+'</div>').join('');
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);}
+
+/* ============ 事件绑定 ============ */
+document.getElementById('filters').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-f]');if(!b)return;
+  filter=b.dataset.f;
+  document.querySelectorAll('#filters button[data-f]').forEach(x=>x.classList.toggle('on',x===b));
+  render();
+});
+document.getElementById('books').addEventListener('click',e=>{
+  if(e.target.dataset.act!=='read')return;
+  const id=e.target.dataset.id;
+  const sel=document.querySelector('[data-read="'+id+'"]');
+  if(!sel||!sel.value){toast('请先选择研读者');return;}
+  const r=readBook(id,sel.value);
+  if(!r){toast('该角色已研读过此书');return;}
+  flashId=id;render();
+  toast(person(sel.value).name+(r.up?'研读突破！境界提升至'+realmName(person(sel.value)):'研读完成，学识 +'+r.gain));
+});
+document.getElementById('btnWrite').onclick=()=>{
+  const sel=document.getElementById('wSubject');
+  sel.innerHTML='<option value="">无 / 自动生成</option>'+W.characters.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('');
+  document.getElementById('mask').classList.add('show');
+};
+document.getElementById('wCancel').onclick=()=>document.getElementById('mask').classList.remove('show');
+document.getElementById('mask').onclick=e=>{if(e.target.id==='mask')e.currentTarget.classList.remove('show');};
+document.getElementById('wOk').onclick=()=>{
+  const type=document.getElementById('wType').value,subject=document.getElementById('wSubject').value;
+  const title=document.getElementById('wTitle').value.trim();
+  const b=writeBook({type,subjectId:subject,title:title||undefined});
+  document.getElementById('mask').classList.remove('show');
+  document.getElementById('wTitle').value='';
+  flashId=b.id;render();toast('《'+b.title+'》已成书');
+};
+document.getElementById('btnStep').onclick=()=>{step();};
+document.getElementById('btnStep10').onclick=()=>{for(let i=0;i<10;i++)step();toast('已连续推演十年');};
+document.getElementById('btnReset').onclick=()=>{initWorld();render();toast('已重置');};
+document.getElementById('atmos').onchange=e=>{W.atmos=e.target.value;logEvent('世界气氛转为「'+e.target.selectedOptions[0].text+'」。','气');render();};
+document.getElementById('btnCthulhu').onclick=()=>{
+  if(W.races.some(r=>r.name==='克苏鲁眷族')){toast('克苏鲁眷族已存在');return;}
+  const r={id:'r1',name:'克苏鲁眷族',desc:'不可名状的旧日支配者后裔，触手与低语，疯狂知识',sem:null};
+  r.sem=semanticOf(r.name+' '+r.desc);
+  W.races.push(r);
+  W.characters.forEach(c=>{c.bio+=' 与'+r.name+'有所接触。';});
+  logEvent('【异变】克苏鲁眷族现世，不可名状的低语开始渗入世界。','eld');
+  render();toast('已注入克苏鲁眷族 · 语义标签：'+r.sem.tags.join('、'));
+};
+
+initWorld();render();
+</script>
+</body>
+</html>

@@ -1,0 +1,243 @@
+{
+  "worlds": [
+    {
+      "id": "demo_world_001",
+      "name": "中世纪奇幻世界",
+      "genre": "奇幻",
+      "created": "2026-12-20T00:00:00.000Z",
+      "modified": "2026-12-20T00:00:00.000Z",
+      "turn": 5,
+      "culture": {
+        "structure": "unipolar",
+        "atmosphere": "tense",
+        "tone": "epic",
+        "toneNote": "魔法与剑的时代，英雄辈出",
+        "currency": {
+          "name": "金币",
+          "symbol": "🪙",
+          "inflation": 0.05,
+          "exchange": 1.0
+        },
+        "notes": [
+          {
+            "id": "note_001",
+            "key": "魔法税",
+            "value": "施法者需缴纳10%收入"
+          },
+          {
+            "id": "note_002",
+            "key": "贵族特权",
+            "value": "贵族阶层享有免税特权"
+          }
+        ]
+      },
+      "environment": {
+        "resources": 70,
+        "harshness": 40,
+        "tech": 30,
+        "order": 60,
+        "information": 50,
+        "population": 65,
+        "eventRate": 0.3
+      },
+      "factions": [
+        {
+          "id": "faction_001",
+          "name": "王国",
+          "color": "#5dd6c4",
+          "traits": "君主制,封建制度",
+          "base": {
+            "population": 100,
+            "wealth": 80,
+            "military": 70,
+            "tech": 40,
+            "influence": 90,
+            "morale": 75
+          },
+          "current": {
+            "population": 105,
+            "wealth": 85,
+            "military": 72,
+            "tech": 42,
+            "influence": 92,
+            "morale": 78
+          }
+        },
+        {
+          "id": "faction_002",
+          "name": "魔法学院",
+          "color": "#e8b45c",
+          "traits": "魔法师,学术研究",
+          "base": {
+            "population": 30,
+            "wealth": 60,
+            "military": 20,
+            "tech": 95,
+            "influence": 50,
+            "morale": 85
+          },
+          "current": {
+            "population": 32,
+            "wealth": 65,
+            "military": 22,
+            "tech": 98,
+            "influence": 55,
+            "morale": 88
+          }
+        },
+        {
+          "id": "faction_003",
+          "name": "游牧部落",
+          "color": "#e0695c",
+          "traits": "游牧,战士",
+          "base": {
+            "population": 50,
+            "wealth": 40,
+            "military": 80,
+            "tech": 20,
+            "influence": 30,
+            "morale": 70
+          },
+          "current": {
+            "population": 52,
+            "wealth": 42,
+            "military": 82,
+            "tech": 22,
+            "influence": 32,
+            "morale": 72
+          }
+        },
+        {
+          "id": "faction_004",
+          "name": "商人工会",
+          "color": "#7aa9e8",
+          "traits": "贸易,财富",
+          "base": {
+            "population": 40,
+            "wealth": 90,
+            "military": 30,
+            "tech": 60,
+            "influence": 70,
+            "morale": 65
+          },
+          "current": {
+            "population": 42,
+            "wealth": 95,
+            "military": 32,
+            "tech": 65,
+            "influence": 75,
+            "morale": 68
+          }
+        }
+      ],
+      "baseRelations": {
+        "faction_001-faction_002": 70,
+        "faction_001-faction_003": 30,
+        "faction_001-faction_004": 80,
+        "faction_002-faction_003": 40,
+        "faction_002-faction_004": 60,
+        "faction_003-faction_004": 20
+      },
+      "relations": {
+        "faction_001-faction_002": 70,
+        "faction_001-faction_003": 30,
+        "faction_001-faction_004": 80,
+        "faction_002-faction_003": 40,
+        "faction_002-faction_004": 60,
+        "faction_003-faction_004": 20
+      },
+      "mapPositions": {
+        "faction_001": { "x": 500, "y": 310 },
+        "faction_002": { "x": 300, "y": 200 },
+        "faction_003": { "x": 700, "y": 400 },
+        "faction_004": { "x": 400, "y": 450 }
+      },
+      "history": [
+        {
+          "turn": 1,
+          "factions": {
+            "faction_001": { "population": 100, "wealth": 80, "military": 70, "tech": 40, "influence": 90, "morale": 75 },
+            "faction_002": { "population": 30, "wealth": 60, "military": 20, "tech": 95, "influence": 50, "morale": 85 },
+            "faction_003": { "population": 50, "wealth": 40, "military": 80, "tech": 20, "influence": 30, "morale": 70 },
+            "faction_004": { "population": 40, "wealth": 90, "military": 30, "tech": 60, "influence": 70, "morale": 65 }
+          }
+        },
+        {
+          "turn": 2,
+          "factions": {
+            "faction_001": { "population": 102, "wealth": 82, "military": 71, "tech": 41, "influence": 91, "morale": 76 },
+            "faction_002": { "population": 31, "wealth": 62, "military": 21, "tech": 96, "influence": 51, "morale": 86 },
+            "faction_003": { "population": 51, "wealth": 41, "military": 81, "tech": 21, "influence": 31, "morale": 71 },
+            "faction_004": { "population": 41, "wealth": 92, "military": 31, "tech": 61, "influence": 71, "morale": 66 }
+          }
+        },
+        {
+          "turn": 3,
+          "factions": {
+            "faction_001": { "population": 103, "wealth": 83, "military": 71, "tech": 41, "influence": 91, "morale": 77 },
+            "faction_002": { "population": 31, "wealth": 63, "military": 21, "tech": 97, "influence": 52, "morale": 87 },
+            "faction_003": { "population": 51, "wealth": 41, "military": 81, "tech": 21, "influence": 31, "morale": 71 },
+            "faction_004": { "population": 41, "wealth": 93, "military": 31, "tech": 62, "influence": 72, "morale": 67 }
+          }
+        },
+        {
+          "turn": 4,
+          "factions": {
+            "faction_001": { "population": 104, "wealth": 84, "military": 72, "tech": 42, "influence": 92, "morale": 77 },
+            "faction_002": { "population": 32, "wealth": 64, "military": 22, "tech": 97, "influence": 53, "morale": 88 },
+            "faction_003": { "population": 52, "wealth": 42, "military": 82, "tech": 22, "influence": 32, "morale": 72 },
+            "faction_004": { "population": 42, "wealth": 94, "military": 32, "tech": 63, "influence": 73, "morale": 68 }
+          }
+        },
+        {
+          "turn": 5,
+          "factions": {
+            "faction_001": { "population": 105, "wealth": 85, "military": 72, "tech": 42, "influence": 92, "morale": 78 },
+            "faction_002": { "population": 32, "wealth": 65, "military": 22, "tech": 98, "influence": 55, "morale": 88 },
+            "faction_003": { "population": 52, "wealth": 42, "military": 82, "tech": 22, "influence": 32, "morale": 72 },
+            "faction_004": { "population": 42, "wealth": 95, "military": 32, "tech": 65, "influence": 75, "morale": 68 }
+          }
+        }
+      ],
+      "logs": [
+        {
+          "turn": 1,
+          "type": "info",
+          "text": "世界开始推演"
+        },
+        {
+          "turn": 1,
+          "type": "diplomacy",
+          "text": "王国与魔法学院建立了魔法研究合作关系"
+        },
+        {
+          "turn": 2,
+          "type": "event",
+          "text": "商人工会发现了新的贸易路线"
+        },
+        {
+          "turn": 3,
+          "type": "conflict",
+          "text": "游牧部落与边境地区发生小规模冲突"
+        },
+        {
+          "turn": 4,
+          "type": "tech",
+          "text": "魔法学院在魔法理论研究方面取得突破"
+        },
+        {
+          "turn": 5,
+          "type": "info",
+          "text": "王国举办了盛大的庆典，提升了民众士气"
+        }
+      ],
+      "lastDeltas": {
+        "faction_001": { "population": 1, "wealth": 1, "military": 0, "tech": 0, "influence": 0, "morale": 1 },
+        "faction_002": { "population": 1, "wealth": 1, "military": 0, "tech": 1, "influence": 2, "morale": 0 },
+        "faction_003": { "population": 1, "wealth": 0, "military": 0, "tech": 0, "influence": 0, "morale": 0 },
+        "faction_004": { "population": 1, "wealth": 1, "military": 0, "tech": 2, "influence": 2, "morale": 0 }
+      }
+    }
+  ],
+  "activeWorldId": "demo_world_001"
+}
